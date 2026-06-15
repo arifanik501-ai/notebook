@@ -1,13 +1,6 @@
 // app.js - Ultimate Task & Note Manager
 
 document.addEventListener('DOMContentLoaded', async () => {
-    try {
-        await window.db.init();
-        console.log("Database initialized");
-        renderView('dashboard');
-    } catch (e) {
-        console.error("Failed to init DB", e);
-    }
 
     window.addEventListener('db-sync', () => {
         if (typeof currentView !== 'undefined') {
@@ -123,6 +116,14 @@ document.addEventListener('DOMContentLoaded', async () => {
             renderView(currentView);
         });
     });
+
+    try {
+        await window.db.init();
+        console.log("Database initialized");
+        renderView(currentView);
+    } catch (e) {
+        console.error("Failed to init DB", e);
+    }
 
     // Note Editor Logic
     async function openNoteEditor(noteId = null) {
@@ -511,7 +512,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 const recentNotes = notes.slice(0, 10);
 
                 viewContainer.innerHTML = `
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="dashboard-grid">
                         <div class="widget" id="dashboard-tasks" style="min-height: 200px;">
                             <h3>Active Tasks</h3>
                             ${renderTaskList(activeTasks)}
@@ -529,7 +530,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 tasks.sort((a,b) => (a.order || 0) - (b.order || 0));
                 
                 viewContainer.innerHTML = `
-                    <div style="margin-bottom: 20px; display: flex; gap: 10px;">
+                    <div style="margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
                         <input type="text" id="task-filter-input" class="retro-input" placeholder="Filter tasks by text or tag..." style="flex-grow: 1;">
                         <select id="task-status-filter" class="retro-input">
                             <option value="all">All Statuses</option>

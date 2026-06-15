@@ -409,6 +409,11 @@ h1, h2, h3, h4, h5, h6 {
     .dashboard-grid {
         grid-template-columns: 1fr;
     }
+    .modal-content {
+        width: 95%;
+        margin: 10% auto;
+        box-shadow: 4px 4px 0px 0px var(--text-color);
+    }
 }
 
 /* Custom Task Colors (Converted to Black & White Patterns) */
