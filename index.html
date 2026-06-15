@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Retro Notes & To-Do</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#ffffff">
+</head>
+<body>
+    <div id="app" class="app-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <h1 class="logo">Retro NoteBook</h1>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#" data-view="dashboard" class="active">Dashboard</a></li>
+                <li><a href="#" data-view="tasks">Tasks</a></li>
+                <li><a href="#" data-view="notes">Notes</a></li>
+                <li><a href="#" data-view="history">History</a></li>
+            </ul>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="topbar">
+                <button id="mobile-menu-btn" class="mobile-btn" aria-label="Menu">☰</button>
+                <h2 id="view-title">Dashboard</h2>
+                <div class="topbar-actions" style="display: flex; gap: 10px;">
+                    <button id="theme-toggle-btn" class="btn" aria-label="Toggle Theme">INV</button>
+                    <button id="quick-add-btn" class="btn" aria-label="Quick Add">+</button>
+                </div>
+            </header>
+            
+            <div id="view-container" class="view-container">
+                <!-- Views injected via JS -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Quick Add Modal -->
+    <div id="quick-add-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>New Entry</h3>
+                <button id="close-modal-btn" class="btn-close">x</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="entry-type">Type:</label>
+                    <select id="entry-type" class="retro-input">
+                        <option value="task">Task</option>
+                        <option value="note">Note</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="entry-title">Title:</label>
+                    <input type="text" id="entry-title" class="retro-input" placeholder="Enter title..." autocomplete="off">
+                </div>
+                
+                <div class="form-group" id="task-extra-group">
+                    <div style="display: flex; gap: 10px;">
+                        <div style="flex: 1;">
+                            <label for="entry-priority">Priority:</label>
+                            <select id="entry-priority" class="retro-input">
+                                <option value="none">None</option>
+                                <option value="high">High</option>
+                                <option value="medium">Medium</option>
+                                <option value="low">Low</option>
+                            </select>
+                        </div>
+                        <div style="flex: 1;">
+                            <label for="entry-duration">Duration (m):</label>
+                            <input type="number" id="entry-duration" class="retro-input" placeholder="e.g. 30">
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 10px; margin-top: 10px;">
+                        <div style="flex: 1;">
+                            <label for="entry-color">Style:</label>
+                            <select id="entry-color" class="retro-input">
+                                <option value="default">Solid</option>
+                                <option value="red">Dashed</option>
+                                <option value="blue">Dotted</option>
+                                <option value="green">Double</option>
+                                <option value="yellow">Inset</option>
+                            </select>
+                        </div>
+                        <div style="flex: 1;">
+                            <label for="entry-recurrence">Recurrence:</label>
+                            <select id="entry-recurrence" class="retro-input">
+                                <option value="none">None</option>
+                                <option value="daily">Daily</option>
+                                <option value="weekly">Weekly</option>
+                                <option value="monthly">Monthly</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 10px; margin-top: 10px;">
+                        <div style="flex: 1;">
+                            <label for="entry-due-date">Due Date & Time:</label>
+                            <input type="datetime-local" id="entry-due-date" class="retro-input">
+                        </div>
+                        <div style="flex: 1;">
+                            <label for="entry-reminder-offset">Reminder:</label>
+                            <select id="entry-reminder-offset" class="retro-input">
+                                <option value="0">At time of due</option>
+                                <option value="10">10 mins before</option>
+                                <option value="60">1 hour before</option>
+                                <option value="1440">1 day before</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-top: 10px;">
+                        <label for="entry-tags">Tags (comma separated):</label>
+                        <input type="text" id="entry-tags" class="retro-input" placeholder="e.g. work, urgent">
+                    </div>
+
+                    <div class="form-group" style="margin-top: 10px;">
+                        <label>Description:</label>
+                        <textarea id="entry-task-desc" class="retro-input" rows="2" placeholder="Add notes..."></textarea>
+                    </div>
+
+                    <div class="form-group" style="margin-top: 10px;">
+                        <label>Sub-tasks:</label>
+                        <div id="subtasks-container"></div>
+                        <button id="add-subtask-btn" class="btn" style="margin-top: 5px; font-size: 0.8em;">+ Add Subtask</button>
+                    </div>
+
+                    <div class="form-group" style="margin-top: 10px;">
+                        <label for="entry-attachment">Attachment (Max 2MB):</label>
+                        <input type="file" id="entry-attachment" class="retro-input">
+                        <div id="attachment-preview" style="margin-top: 5px; max-height: 100px; overflow: hidden;"></div>
+                    </div>
+                </div>
+
+                <div class="form-group" id="note-content-group" style="display: none;">
+                    <label for="entry-content">Content (Markdown):</label>
+                    <textarea id="entry-content" class="retro-input" rows="8" placeholder="# Heading\n\n- List item\n- List item"></textarea>
+                </div>
+
+                <button id="save-entry-btn" class="btn btn-primary">SAVE</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Command Palette Modal -->
+    <div id="command-palette" class="modal hidden">
+        <div class="modal-content" style="margin-top: 10vh; align-self: flex-start;">
+            <div class="modal-body" style="padding: 10px;">
+                <input type="text" id="cmd-input" class="retro-input" placeholder="Search or type a command... (Ctrl+K)" autocomplete="off" style="font-size: 1.2rem; padding: 15px;">
+                <div id="cmd-results" style="margin-top: 10px; max-height: 300px; overflow-y: auto;">
+                    <!-- Results populated via JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pomodoro Modal -->
+    <div id="pomodoro-modal" class="modal hidden">
+        <div class="modal-content" style="text-align: center; max-width: 400px;">
+            <div class="modal-header">
+                <h3>Pomodoro Timer</h3>
+                <button id="close-pomodoro-btn" class="btn-close">x</button>
+            </div>
+            <div class="modal-body">
+                <h2 id="pomodoro-task-title" style="margin-bottom: 20px; font-size: 1.2rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Task Title</h2>
+                <div id="pomodoro-time" style="font-size: 4rem; font-weight: bold; margin: 20px 0;">25:00</div>
+                <div style="display: flex; justify-content: center; gap: 10px;">
+                    <button id="pomodoro-start-btn" class="btn btn-primary">START</button>
+                    <button id="pomodoro-pause-btn" class="btn">PAUSE</button>
+                    <button id="pomodoro-reset-btn" class="btn">RESET</button>
+                </div>
+                <div id="pomodoro-status" style="margin-top: 20px; font-weight: bold;">Ready to focus!</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase Compat SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-analytics-compat.js"></script>
+
+    <script src="storage.js"></script>
+    <script src="app.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js').then(registration => {
+                    console.log('SW registered: ', registration);
+                }).catch(registrationError => {
+                    console.log('SW registration failed: ', registrationError);
+                });
+            });
+        }
+    </script>
+</body>
+</html>
